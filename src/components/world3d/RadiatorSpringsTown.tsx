@@ -132,7 +132,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
       </group>
 
       {/* 7. LUIGI'S CASA DELLA TIRES (luigis.glb) */}
-      <group position={luigisTires.position} rotation={[0, luigisTires.rotY + Math.PI / 2, 0]}>
+      <group position={luigisTires.position} rotation={[0, luigisTires.rotY, 0]}>
         <GlbModel url="/models/buildings/luigis.glb" targetLength={11.5} />
       </group>
 
