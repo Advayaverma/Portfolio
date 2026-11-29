@@ -20,12 +20,15 @@ interface CarsWorld3DProps {
   onSwitchToClassic: () => void;
 }
 
+const FIXED_ROUTE_SPEED = 0.12; // progress units per second (~8s full route)
+
 export default function CarsWorld3D({ onSwitchToClassic }: CarsWorld3DProps) {
   const [progress, setProgress] = useState(0.04);
   const [exploreMode, setExploreMode] = useState(false);
   const [nearbyNpc, setNearbyNpc] = useState<PitCrewNPC | null>(null);
   const [activeNpc, setActiveNpc] = useState<PitCrewNPC | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const fixedKeysRef = useRef({ forward: false, backward: false });
 
   const driveInputRef = useRef<DriveInput>({
     forward: false,
@@ -104,11 +107,11 @@ export default function CarsWorld3D({ onSwitchToClassic }: CarsWorld3DProps) {
         if (e.key === "ArrowRight" || key === "d") driveInputRef.current.right = true;
         if (e.key === "Shift") driveInputRef.current.boost = true;
       } else {
-        // Up / W moves car forward along Route 66; Down / S moves backward
+        // Up / W / Right moves car forward along Route 66; Down / S / Left moves backward
         if (e.key === "ArrowUp" || key === "w" || e.key === "ArrowRight") {
-          setProgress((prev) => Math.min(0.98, prev + 0.04));
+          fixedKeysRef.current.forward = true;
         } else if (e.key === "ArrowDown" || key === "s" || e.key === "ArrowLeft") {
-          setProgress((prev) => Math.max(0.02, prev - 0.04));
+          fixedKeysRef.current.backward = true;
         }
       }
     };
@@ -120,6 +123,23 @@ export default function CarsWorld3D({ onSwitchToClassic }: CarsWorld3DProps) {
       if (e.key === "ArrowLeft" || key === "a") driveInputRef.current.left = false;
       if (e.key === "ArrowRight" || key === "d") driveInputRef.current.right = false;
       if (e.key === "Shift") driveInputRef.current.boost = false;
+
+      if (e.key === "ArrowUp" || key === "w" || e.key === "ArrowRight") {
+        fixedKeysRef.current.forward = false;
+      }
+      if (e.key === "ArrowDown" || key === "s" || e.key === "ArrowLeft") {
+        fixedKeysRef.current.backward = false;
+      }
+    };
+
+    const onBlur = () => {
+      fixedKeysRef.current.forward = false;
+      fixedKeysRef.current.backward = false;
+      driveInputRef.current.forward = false;
+      driveInputRef.current.backward = false;
+      driveInputRef.current.left = false;
+      driveInputRef.current.right = false;
+      driveInputRef.current.boost = false;
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -127,6 +147,7 @@ export default function CarsWorld3D({ onSwitchToClassic }: CarsWorld3DProps) {
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
 
     return () => {
       window.removeEventListener("wheel", onWheel);
@@ -134,8 +155,37 @@ export default function CarsWorld3D({ onSwitchToClassic }: CarsWorld3DProps) {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
     };
   }, [exploreMode, nearbyNpc]);
+
+  useEffect(() => {
+    if (exploreMode) {
+      fixedKeysRef.current.forward = false;
+      fixedKeysRef.current.backward = false;
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const { forward, backward } = fixedKeysRef.current;
+      const dir = (forward ? 1 : 0) - (backward ? 1 : 0);
+      if (dir !== 0) {
+        setProgress((prev) =>
+          Math.min(0.98, Math.max(0.02, prev + dir * FIXED_ROUTE_SPEED * dt))
+        );
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [exploreMode]);
 
   const setPad = (field: keyof DriveInput, value: boolean) => {
     driveInputRef.current[field] = value;
