@@ -149,7 +149,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
       {/* 10. RADIATOR SPRINGS COURTHOUSE & STANLEY'S STATUE */}
       <group position={[0, 0, -84]}>
         <GlbModel url="/models/buildings/courthouse.glb" targetLength={16} rotationY={Math.PI} />
-        <group position={[0, 0, 8.5]}>
+        <group position={[0, 0, 11.5]}>
           <GlbModel
             url="/models/buildings/statue_frontOfCourt.glb"
             targetLength={3.2}
