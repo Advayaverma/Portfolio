@@ -65,7 +65,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
       </group>
 
       {/* 3. MATER'S TOWING & SALVAGE (mater_junkyard.glb) */}
-      <group position={matersJunkyard.position} rotation={[0, matersJunkyard.rotY - Math.PI / 2, 0]}>
+      <group position={matersJunkyard.position} rotation={[0, matersJunkyard.rotY + Math.PI, 0]}>
         <GlbModel url="/models/buildings/mater_junkyard.glb" targetLength={13} />
       </group>
 
@@ -132,7 +132,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
       </group>
 
       {/* 7. LUIGI'S CASA DELLA TIRES (luigis.glb) */}
-      <group position={luigisTires.position} rotation={[0, luigisTires.rotY - Math.PI / 2, 0]}>
+      <group position={luigisTires.position} rotation={[0, luigisTires.rotY + Math.PI / 2, 0]}>
         <GlbModel url="/models/buildings/luigis.glb" targetLength={11.5} />
       </group>
 
@@ -148,7 +148,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
 
       {/* 10. RADIATOR SPRINGS COURTHOUSE & STANLEY'S STATUE */}
       <group position={[0, 0, -78]}>
-        <GlbModel url="/models/buildings/courthouse.glb" targetLength={16} />
+        <GlbModel url="/models/buildings/courthouse.glb" targetLength={16} rotationY={Math.PI} />
         <group position={[0, 0, 6.5]}>
           <GlbModel url="/models/buildings/statue_frontOfCourt.glb" targetLength={3.2} />
         </group>
