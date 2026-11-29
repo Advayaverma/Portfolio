@@ -27,29 +27,6 @@ interface RadiatorSpringsSceneProps {
 const MORNING_SKY = new THREE.Color("#8ecae6");
 const MORNING_GROUND = new THREE.Color("#c27849");
 
-const CACTUS_POSITIONS: [number, number, number][] = [
-  [-11, 0, 38],
-  [9, 0, 30],
-  [-14, 0, 16],
-  [12, 0, -4],
-  [-12, 0, -28],
-  [14, 0, -48],
-  [-10, 0, -60],
-];
-
-const SHRUB_AND_ROCK_PROPS: { pos: [number, number, number]; type: "bush" | "rock"; scale: number }[] = [
-  { pos: [-16, 0, 42], type: "bush", scale: 1.1 },
-  { pos: [14, 0, 40], type: "rock", scale: 1.4 },
-  { pos: [-19, 0, 22], type: "rock", scale: 1.8 },
-  { pos: [17, 0, 20], type: "bush", scale: 1.2 },
-  { pos: [-18, 0, 2], type: "bush", scale: 1.0 },
-  { pos: [20, 0, -14], type: "rock", scale: 2.1 },
-  { pos: [-17, 0, -36], type: "bush", scale: 1.3 },
-  { pos: [18, 0, -56], type: "rock", scale: 1.7 },
-  { pos: [-22, 0, -70], type: "bush", scale: 1.4 },
-  { pos: [22, 0, -72], type: "rock", scale: 2.0 },
-];
-
 const CLOUD_PUFFS: { pos: [number, number, number]; scale: number }[] = [
   { pos: [-45, 36, -110], scale: 1.2 },
   { pos: [15, 42, -130], scale: 1.5 },
@@ -408,21 +385,6 @@ export function RadiatorSpringsScene({
         <meshStandardMaterial ref={groundMatRef} color={MORNING_GROUND} roughness={0.95} />
       </mesh>
 
-      {/* Desert Scrub Bushes & Sandstone Boulders */}
-      {SHRUB_AND_ROCK_PROPS.map((prop, idx) =>
-        prop.type === "bush" ? (
-          <mesh key={idx} position={[prop.pos[0], 0.4 * prop.scale, prop.pos[2]]} scale={prop.scale}>
-            <dodecahedronGeometry args={[0.65, 0]} />
-            <meshStandardMaterial color="#4d7c0f" roughness={0.9} flatShading />
-          </mesh>
-        ) : (
-          <mesh key={idx} position={[prop.pos[0], 0.45 * prop.scale, prop.pos[2]]} scale={[prop.scale * 1.3, prop.scale * 0.8, prop.scale]}>
-            <dodecahedronGeometry args={[0.75, 0]} />
-            <meshStandardMaterial color="#9a4a2b" roughness={0.92} flatShading />
-          </mesh>
-        )
-      )}
-
       {/* Seamless Approach Road behind Start Line */}
       <group position={approachRoad.pos} rotation={[0, approachRoad.rotY, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -480,20 +442,6 @@ export function RadiatorSpringsScene({
 
       {/* Radiator Springs Town Landmarks (Courthouse, Cozy Cone, Flo's V8, Luigi's, Ramone's) */}
       <RadiatorSpringsTown nightFactor={nightFactor} />
-
-      {/* Desert Cacti */}
-      {CACTUS_POSITIONS.map((pos, idx) => (
-        <group key={idx} position={pos}>
-          <mesh position={[0, 1.1, 0]} castShadow>
-            <cylinderGeometry args={[0.2, 0.24, 2.2, 6]} />
-            <meshStandardMaterial color="#15803d" roughness={0.85} flatShading />
-          </mesh>
-          <mesh position={[0.35, 1.25, 0]} rotation={[0, 0, -0.5]}>
-            <cylinderGeometry args={[0.12, 0.14, 0.75, 6]} />
-            <meshStandardMaterial color="#15803d" roughness={0.85} flatShading />
-          </mesh>
-        </group>
-      ))}
 
       {/* Roadside Neon Lamp Posts */}
       {lamps.map((lamp, idx) => (
