@@ -26,12 +26,11 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
   const cozyCone = useMemo(() => getRoadsideTransform(0.42, -1, 12.5), []);
   const luigisTires = useMemo(() => getRoadsideTransform(0.64, -1, 12.0), []);
 
-  // Right side (North): Fillmore's -> Flo's V8 -> Ramone's
+  // Right side (North): Fillmore's -> Flo's V8 -> Ramone's -> Doc's Clinic
   const fillmoresSpot = useMemo(() => getRoadsideTransform(0.34, 1, 13.5), []);
   const flosCafe = useMemo(() => getRoadsideTransform(0.68, 1, 13.0), []);
   const ramonesArt = useMemo(() => getRoadsideTransform(0.82, 1, 12.5), []);
-
-  const neonGlow = 0.45 + nightFactor * 2.0;
+  const docsClinicSpot = useMemo(() => getRoadsideTransform(0.93, 1, 13.5), []);
 
   return (
     <group>
@@ -65,75 +64,9 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
         <GlbModel url="/models/buildings/curios.glb" targetLength={10} />
       </group>
 
-      {/* 3. MATER'S TOWING & SALVAGE (Built from mater_junkyard.jpg — Left side) */}
+      {/* 3. MATER'S TOWING & SALVAGE (mater_junkyard.glb) */}
       <group position={matersJunkyard.position} rotation={[0, matersJunkyard.rotY - Math.PI / 2, 0]}>
-        {/* Wooden plank fence wings */}
-        <mesh position={[-5.2, 1.1, 3.5]} castShadow>
-          <boxGeometry args={[4.2, 2.2, 0.25]} />
-          <meshStandardMaterial color="#78553a" roughness={0.95} />
-        </mesh>
-        <mesh position={[5.2, 1.1, 3.5]} castShadow>
-          <boxGeometry args={[4.2, 2.2, 0.25]} />
-          <meshStandardMaterial color="#78553a" roughness={0.95} />
-        </mesh>
-
-        {/* Gate posts + Tow-Truck Shaped Signboard */}
-        <mesh position={[-2.6, 2.2, 3.5]}>
-          <cylinderGeometry args={[0.16, 0.2, 4.4, 8]} />
-          <meshStandardMaterial color="#5c4028" roughness={0.9} />
-        </mesh>
-        <mesh position={[2.6, 2.2, 3.5]}>
-          <cylinderGeometry args={[0.16, 0.2, 4.4, 8]} />
-          <meshStandardMaterial color="#5c4028" roughness={0.9} />
-        </mesh>
-        <mesh position={[0, 4.4, 3.5]} castShadow>
-          <boxGeometry args={[5.8, 1.8, 0.25]} />
-          <meshStandardMaterial color="#6b4c35" roughness={0.9} />
-        </mesh>
-        {/* Truck cab silhouette on top of sign */}
-        <mesh position={[0.4, 5.65, 3.5]}>
-          <boxGeometry args={[2.2, 1.1, 0.25]} />
-          <meshStandardMaterial color="#6b4c35" roughness={0.9} />
-        </mesh>
-        {/* Two sign tires */}
-        <mesh position={[-1.7, 3.4, 3.65]}>
-          <torusGeometry args={[0.52, 0.2, 8, 16]} />
-          <meshStandardMaterial color="#18181b" roughness={0.9} />
-        </mesh>
-        <mesh position={[1.7, 3.4, 3.65]}>
-          <torusGeometry args={[0.52, 0.2, 8, 16]} />
-          <meshStandardMaterial color="#18181b" roughness={0.9} />
-        </mesh>
-        <Html position={[0, 4.6, 3.8]} center distanceFactor={18} zIndexRange={[10, 0]}>
-          <div className="pointer-events-none whitespace-nowrap rounded border border-amber-700/80 bg-[#3f2a1d]/90 px-2.5 py-0.5 text-center text-[10px] font-extrabold tracking-wider text-amber-100 shadow">
-            TOW MATER · SALVAGE
-          </div>
-        </Html>
-
-        {/* Rusty Oil Barrels flanking entrance */}
-        {[
-          [-3.4, 0.55, 2.8, "#b45309"],
-          [-3.9, 0.55, 2.1, "#9a3412"],
-          [-3.4, 1.45, 2.5, "#78350f"],
-          [3.4, 0.55, 2.8, "#9a3412"],
-          [3.9, 0.55, 2.1, "#3f3f46"],
-          [3.4, 1.45, 2.5, "#b45309"],
-        ].map(([bx, by, bz, col], idx) => (
-          <mesh key={idx} position={[bx as number, by as number, bz as number]} castShadow>
-            <cylinderGeometry args={[0.38, 0.38, 1.05, 10]} />
-            <meshStandardMaterial color={col as string} roughness={0.85} />
-          </mesh>
-        ))}
-
-        {/* Mater's Rusty Shack in back */}
-        <mesh position={[0, 1.6, -2.5]} castShadow receiveShadow>
-          <boxGeometry args={[5.4, 3.2, 4.6]} />
-          <meshStandardMaterial color="#5c4028" roughness={0.95} />
-        </mesh>
-        <mesh position={[0, 3.7, -2.5]} rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[4.2, 1.6, 4]} />
-          <meshStandardMaterial color="#452c1a" roughness={0.95} />
-        </mesh>
+        <GlbModel url="/models/buildings/mater_junkyard.glb" targetLength={13} />
       </group>
 
       {/* 4. COZY CONE MOTEL (cozy_cone.glb signboard + Cone Cabins & Office from Cozy_Cone_Motel.jpg) */}
@@ -188,48 +121,9 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
         ))}
       </group>
 
-      {/* 5. FILLMORE'S TASTE-IN (Geodesic Psychedelic Dome + Windmill from fillmores.jpg) */}
+      {/* 5. FILLMORE'S TASTE-IN (fillmores.glb) */}
       <group position={fillmoresSpot.position} rotation={[0, fillmoresSpot.rotY + Math.PI / 2, 0]}>
-        {/* Geodesic Dome (colorful panels + steel frame) */}
-        <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
-          <sphereGeometry args={[4.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial
-            color="#6d28d9"
-            emissive="#db2777"
-            emissiveIntensity={0.12 + nightFactor * 0.28}
-            roughness={0.4}
-            flatShading
-          />
-        </mesh>
-        <mesh position={[0, 0.22, 0]}>
-          <sphereGeometry args={[4.45, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#18181b" wireframe />
-        </mesh>
-        {/* Pitched Wooden Entrance Tunnel */}
-        <mesh position={[0, 1.15, 4.1]} castShadow>
-          <boxGeometry args={[2.5, 2.3, 1.8]} />
-          <meshStandardMaterial color="#b45309" roughness={0.85} />
-        </mesh>
-        {/* Peace Emblem */}
-        <mesh position={[0, 2.6, 3.65]}>
-          <torusGeometry args={[0.72, 0.1, 8, 18]} />
-          <meshStandardMaterial
-            color="#38bdf8"
-            emissive="#0ea5e9"
-            emissiveIntensity={neonGlow * 0.5}
-          />
-        </mesh>
-        {/* Tall Desert Windmill */}
-        <group position={[5.2, 0, 1.2]}>
-          <mesh position={[0, 3.2, 0]}>
-            <cylinderGeometry args={[0.25, 1.0, 6.4, 4]} />
-            <meshStandardMaterial color="#3f3f46" wireframe />
-          </mesh>
-          <mesh position={[0, 6.3, 0.45]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[1.45, 1.45, 0.14, 12]} />
-            <meshStandardMaterial color="#94a3b8" metalness={0.6} roughness={0.4} />
-          </mesh>
-        </group>
+        <GlbModel url="/models/buildings/fillmores.glb" targetLength={12} />
       </group>
 
       {/* 6. FLO'S V8 CAFÉ (flos_cafe.glb) */}
@@ -247,91 +141,17 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
         <GlbModel url="/models/buildings/ramones.glb" targetLength={12} />
       </group>
 
-      {/* 9. RADIATOR SPRINGS COURTHOUSE & FIRE STATION (Built from courthouse.jpg) */}
+      {/* 9. DOC HUDSON'S CLINIC (docsClinic.glb) */}
+      <group position={docsClinicSpot.position} rotation={[0, docsClinicSpot.rotY + Math.PI / 2, 0]}>
+        <GlbModel url="/models/buildings/docsClinic.glb" targetLength={11} />
+      </group>
+
+      {/* 10. RADIATOR SPRINGS COURTHOUSE & STANLEY'S STATUE */}
       <group position={[0, 0, -78]}>
-        {/* Main red-brick two-wing facade */}
-        <mesh position={[0, 3.4, 0]} castShadow receiveShadow>
-          <boxGeometry args={[13.6, 6.8, 7.2]} />
-          <meshStandardMaterial color="#881337" roughness={0.85} />
-        </mesh>
-        {/* Cream stone top cornices */}
-        <mesh position={[-4.5, 6.9, 0]}>
-          <boxGeometry args={[4.8, 0.4, 7.6]} />
-          <meshStandardMaterial color="#d6d3d1" roughness={0.7} />
-        </mesh>
-        <mesh position={[4.5, 6.9, 0]}>
-          <boxGeometry args={[4.8, 0.4, 7.6]} />
-          <meshStandardMaterial color="#d6d3d1" roughness={0.7} />
-        </mesh>
-        {/* Center arched pediment */}
-        <mesh position={[0, 7.2, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[2.5, 2.5, 7.4, 18, 1, false, -Math.PI / 2, Math.PI]} />
-          <meshStandardMaterial color="#9f1239" roughness={0.8} />
-        </mesh>
-        {/* Large Circular Art-Deco Window */}
-        <mesh position={[0, 5.5, 3.65]}>
-          <torusGeometry args={[1.25, 0.16, 10, 24]} />
-          <meshStandardMaterial color="#e7e5e4" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 5.5, 3.62]}>
-          <circleGeometry args={[1.18, 20]} />
-          <meshStandardMaterial
-            color="#fef3c7"
-            emissive="#fbbf24"
-            emissiveIntensity={0.3 + nightFactor * 1.4}
-          />
-        </mesh>
-        {/* Red vertical stripe inside circle window */}
-        <mesh position={[0, 5.5, 3.66]}>
-          <boxGeometry args={[0.14, 1.9, 0.04]} />
-          <meshStandardMaterial color="#b91c1c" />
-        </mesh>
-        {/* Stone pediment shelf above center bay */}
-        <mesh position={[0, 3.3, 3.9]}>
-          <boxGeometry args={[4.8, 0.55, 0.7]} />
-          <meshStandardMaterial color="#d6d3d1" roughness={0.7} />
-        </mesh>
-        {/* 3 White Arched Garage Doors */}
-        {[-4.2, 0, 4.2].map((x) => (
-          <mesh key={x} position={[x, 1.5, 3.64]}>
-            <boxGeometry args={[2.8, 2.9, 0.14]} />
-            <meshStandardMaterial color="#f5f5f4" roughness={0.45} />
-          </mesh>
-        ))}
-        {/* Upper Arched Windows (2 left, 2 right) */}
-        {[-5.2, -3.6, 3.6, 5.2].map((x) => (
-          <mesh key={x} position={[x, 4.9, 3.64]}>
-            <boxGeometry args={[0.95, 1.5, 0.12]} />
-            <meshStandardMaterial
-              color="#fef3c7"
-              emissive="#fbbf24"
-              emissiveIntensity={0.25 + nightFactor * 1.3}
-            />
-          </mesh>
-        ))}
-        {/* Stanley's Statue Pedestal + Tire Flower Planters */}
-        <group position={[-3.0, 0, 5.6]}>
-          <mesh position={[0, 0.65, 0]} castShadow>
-            <boxGeometry args={[1.3, 1.3, 1.3]} />
-            <meshStandardMaterial color="#a8a29e" roughness={0.85} />
-          </mesh>
-          <mesh position={[0, 1.65, 0]} castShadow>
-            <boxGeometry args={[0.9, 0.75, 1.4]} />
-            <meshStandardMaterial color="#44403c" metalness={0.5} roughness={0.6} />
-          </mesh>
+        <GlbModel url="/models/buildings/courthouse.glb" targetLength={16} />
+        <group position={[0, 0, 6.5]}>
+          <GlbModel url="/models/buildings/statue_frontOfCourt.glb" targetLength={3.2} />
         </group>
-        {[-5.2, -1.2, 2.2, 4.8].map((x) => (
-          <group key={x} position={[x, 0, 5.3]}>
-            <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.38, 0.16, 8, 14]} />
-              <meshStandardMaterial color="#18181b" roughness={0.9} />
-            </mesh>
-            <mesh position={[0, 0.45, 0]}>
-              <sphereGeometry args={[0.32, 8, 8]} />
-              <meshStandardMaterial color="#ef4444" roughness={0.8} />
-            </mesh>
-          </group>
-        ))}
       </group>
     </group>
   );
