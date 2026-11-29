@@ -62,7 +62,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
 
       {/* 2. RADIATOR SPRINGS CURIOS (curios.glb) */}
       <group position={curiosSpot.position} rotation={[0, curiosSpot.rotY + Math.PI, 0]}>
-        <GlbModel url="/models/curios.glb" targetLength={10} />
+        <GlbModel url="/models/buildings/curios.glb" targetLength={10} />
       </group>
 
       {/* 3. MATER'S TOWING & SALVAGE (Built from mater_junkyard.jpg — Left side) */}
@@ -140,7 +140,7 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
       <group position={cozyCone.position} rotation={[0, cozyCone.rotY - Math.PI / 2, 0]}>
         {/* Signboard GLB placed at roadside front */}
         <group position={[-4.5, 0, 4.2]}>
-          <GlbModel url="/models/cozy_cone.glb" targetLength={3.4} />
+          <GlbModel url="/models/buildings/cozy_cone.glb" targetLength={3.4} />
         </group>
 
         {/* Tilted Tan/Orange Office + Angled Glass Front */}
@@ -234,17 +234,17 @@ export function RadiatorSpringsTown({ nightFactor }: RadiatorSpringsTownProps) {
 
       {/* 6. FLO'S V8 CAFÉ (flos_cafe.glb) */}
       <group position={flosCafe.position} rotation={[0, flosCafe.rotY - Math.PI / 2, 0]}>
-        <GlbModel url="/models/flos_cafe.glb" targetLength={14} />
+        <GlbModel url="/models/buildings/flos_cafe.glb" targetLength={14} />
       </group>
 
       {/* 7. LUIGI'S CASA DELLA TIRES (luigis.glb) */}
       <group position={luigisTires.position} rotation={[0, luigisTires.rotY - Math.PI / 2, 0]}>
-        <GlbModel url="/models/luigis.glb" targetLength={11.5} />
+        <GlbModel url="/models/buildings/luigis.glb" targetLength={11.5} />
       </group>
 
       {/* 8. RAMONE'S HOUSE OF BODY ART (ramones.glb) */}
       <group position={ramonesArt.position} rotation={[0, ramonesArt.rotY + Math.PI / 2, 0]}>
-        <GlbModel url="/models/ramones.glb" targetLength={12} />
+        <GlbModel url="/models/buildings/ramones.glb" targetLength={12} />
       </group>
 
       {/* 9. RADIATOR SPRINGS COURTHOUSE & FIRE STATION (Built from courthouse.jpg) */}

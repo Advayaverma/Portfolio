@@ -86,7 +86,7 @@ export function RaceCar95({ nightFactor, speed = 0 }: RaceCar95Props) {
   return (
     <group ref={bodyRef}>
       <GlbModel
-        url="/models/mcqueen.glb"
+        url="/models/cars/mcqueen.glb"
         targetLength={3.9}
         fallback={<FallbackMcQueen nightFactor={nightFactor} speed={speed} />}
       />

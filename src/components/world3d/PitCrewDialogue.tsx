@@ -65,7 +65,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Tow-Truck Pit Pal",
     color: "#9a5b32",
     variant: "mater",
-    modelUrl: "/models/mater.glb",
+    modelUrl: "/models/cars/mater.glb",
     targetLength: 3.7,
     ...materSpot,
     greeting:
@@ -84,7 +84,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Organic Fuel Shop",
     color: "#14b8a6",
     variant: "fillmore",
-    modelUrl: "/models/fillmore.glb",
+    modelUrl: "/models/cars/fillmore.glb",
     targetLength: 3.5,
     ...fillmoreSpot,
     greeting:
@@ -106,7 +106,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Flo's V8 Café",
     color: "#22d3ee",
     variant: "flo",
-    modelUrl: "/models/flo.glb",
+    modelUrl: "/models/cars/flo.glb",
     targetLength: 3.6,
     ...floSpot,
     greeting:
@@ -128,7 +128,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Fabulous Hudson Hornet · Crew Chief",
     color: "#1e3a8a",
     variant: "doc",
-    modelUrl: "/models/doc.glb",
+    modelUrl: "/models/cars/doc.glb",
     targetLength: 3.8,
     ...docSpot,
     greeting:
@@ -154,7 +154,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Casa Della Tires · Pit Stop",
     color: "#facc15",
     variant: "luigi",
-    modelUrl: "/models/luigi.glb",
+    modelUrl: "/models/cars/luigi.glb",
     targetLength: 2.7,
     ...luigiSpot,
     greeting:
@@ -178,7 +178,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "House of Body Art",
     color: "#9333ea",
     variant: "ramone",
-    modelUrl: "/models/ramone.glb",
+    modelUrl: "/models/cars/ramone.glb",
     targetLength: 3.8,
     ...ramoneSpot,
     greeting:
@@ -200,7 +200,7 @@ export const PIT_CREW_NPCS: PitCrewNPC[] = [
     role: "Cozy Cone · Route 66 Guide",
     color: "#38bdf8",
     variant: "sally",
-    modelUrl: "/models/sally.glb",
+    modelUrl: "/models/cars/sally.glb",
     targetLength: 3.6,
     ...sallySpot,
     greeting:

@@ -578,7 +578,7 @@ export function RadiatorSpringsScene({
           {/* Guido next to Luigi */}
           {npc.variant === "luigi" && (
             <group position={[1.8, 0, 0.2]}>
-              <GlbModel url="/models/guido.glb" targetLength={1.65} />
+              <GlbModel url="/models/cars/guido.glb" targetLength={1.65} />
             </group>
           )}
 
