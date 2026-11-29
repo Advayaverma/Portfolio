@@ -2,7 +2,7 @@ export const profile = {
   name: "Advaya Verma",
   email: "advaya2208@gmail.com",
   phone: "+91 9319200479",
-  tagline: "Final-year Computer Science student · ML, Backend & Frontend",
+  tagline: "Final-year Computer Science student · AI, ML, Backend & Frontend",
   summary:
     "Final-year Computer Science undergraduate at VIT-AP with hands-on experience in machine learning, NLP, backend development, and frontend engineering, including an AI Engineering internship at IDM Valley building LLM-powered features and RAG pipelines. Proficient in Python, REST APIs, and cloud-native tools including Docker and FastAPI, with experience building responsive, interactive interfaces using React, HTML, CSS, and JavaScript. Oracle-certified Generative AI professional with a strong foundation in data structures, algorithms, and software engineering principles. Seeking software engineering or ML roles to apply skills in real-world AI, backend, and full-stack projects.",
   resumeFile: "/Advaya_Verma_resume.pdf",
