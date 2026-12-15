@@ -1,0 +1,11 @@
+# Gravitas ephemeral session state
+.gravitas/sessions/
+SESSION_FAILURES.md
+
+# Graphify cache
+graphify-out/.cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
