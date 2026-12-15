@@ -67,14 +67,14 @@ export function MobileStoryView({
       return;
     }
     setCtaReady(false);
-    const delay = chapterIndex === 1 && rigActiveOnIdentity ? 820 : 650;
+    const delay = chapterIndex === 1 && rigActiveOnIdentity ? 720 : 650;
     const t = window.setTimeout(() => setCtaReady(true), delay);
     return () => window.clearTimeout(t);
   }, [chapterIndex, rigActiveOnIdentity, prefersReducedMotion]);
 
   useEffect(() => {
     if (coverTransition === null) return;
-    const fallbackMs = coverTransition === "open" ? 1050 : 880;
+    const fallbackMs = coverTransition === "open" ? 900 : 760;
     const t = window.setTimeout(() => setCoverTransition(null), fallbackMs);
     return () => window.clearTimeout(t);
   }, [coverTransition]);

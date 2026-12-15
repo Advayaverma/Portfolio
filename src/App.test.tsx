@@ -41,7 +41,7 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders closed passport cover initially and opens into identity & capabilities spread", () => {
+  it("renders closed passport cover initially and opens into identity & capabilities spread", async () => {
     mockDeviceViewport("mobile");
     vi.useFakeTimers();
     render(<App />);
@@ -53,7 +53,7 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
     act(() => {
       fireEvent.click(openBtn);
     });
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(1100);
     });
 
@@ -70,7 +70,7 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
         screen.getByRole("button", { name: /^Previous chapter$/i })
       );
     });
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(900);
     });
 

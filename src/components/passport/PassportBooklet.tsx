@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, type Transition } from "framer-motion";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "framer-motion";
 import {
   PASSPORT_STAMPS,
   type PassportStamp,
@@ -34,22 +40,9 @@ const SPREAD_ORDER: readonly OpenSpreadKey[] = [
   "summary",
 ];
 
-const OPEN_COVER_TRANSITION: Transition = {
-  duration: 0.95,
-  times: [0, 0.24, 0.58, 1],
-  ease: [0.22, 1, 0.36, 1],
-};
-
-const CLOSE_COVER_TRANSITION: Transition = {
-  duration: 0.78,
-  times: [0, 0.42, 0.76, 1],
-  ease: [0.22, 1, 0.36, 1],
-};
-
-const RESTING_TRANSITION: Transition = {
-  duration: 0.3,
-  ease: [0.22, 1, 0.36, 1],
-};
+const OPEN_DURATION_S = 0.78;
+const CLOSE_DURATION_S = 0.65;
+const TACTILE_EASE = [0.22, 1, 0.36, 1] as const;
 
 interface PassportBookletProps {
   spreadKey: PassportBookletKey;
@@ -146,6 +139,11 @@ function renderSpreadHalves(
   }
 }
 
+const getCoverAngleDeg = (p: number) => {
+  const t = Math.max(0, Math.min(1, p));
+  return -180 * (1 - Math.pow(1 - t, 1.4));
+};
+
 export function PassportBooklet({
   spreadKey,
   callbacks,
@@ -172,6 +170,31 @@ export function PassportBooklet({
     coverTransition !== null ||
     (spreadKey === "identity" && rigActive);
   const rigPreviouslyActiveRef = useRef(showCoverRig);
+
+  const progress = useMotionValue(spreadKey === "cover" ? 0 : 1);
+  const rigRotateZ = useTransform(progress, (p) => {
+    const t = Math.max(0, Math.min(1, p));
+    return 90 * Math.pow(t, 1.25);
+  });
+  const rigScale = useTransform(progress, (p) => {
+    const t = Math.max(0, Math.min(1, p));
+    return 1.18 * (1 - t) + t - 0.28 * Math.sin(Math.PI * t);
+  });
+  const coverRotateY = useTransform(progress, getCoverAngleDeg);
+  const innerX = useTransform(progress, (p) => {
+    const rad = (getCoverAngleDeg(p) * Math.PI) / 180;
+    const pct = -12.5 * (1 + Math.cos(rad));
+    return `${pct.toFixed(3)}%`;
+  });
+  const rightShadowOpacity = useTransform(progress, [0, 0.72, 1], [0.28, 0, 0]);
+  const backShadowOpacity = useTransform(progress, [0.35, 0.9, 1], [0.22, 0, 0]);
+  const spineOpacity = useTransform(progress, [0.45, 0.92, 1], [0, 1, 1]);
+
+  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+  const onCompleteRef = useRef(onCoverTransitionComplete);
+  useEffect(() => {
+    onCompleteRef.current = onCoverTransitionComplete;
+  }, [onCoverTransitionComplete]);
 
   useEffect(() => {
     const prevKey = prevSpreadKeyRef.current;
@@ -218,215 +241,130 @@ export function PassportBooklet({
   }, [spreadKey, settledKey, rigActive, prefersReducedMotion]);
 
   useEffect(() => {
+    animRef.current?.stop();
+    animRef.current = null;
+
+    if (!showCoverRig) return;
+
+    if (prefersReducedMotion || coverTransition === null) {
+      progress.set(spreadKey === "cover" ? 0 : 1);
+      return;
+    }
+
+    if (coverTransition === "open") {
+      if (progress.get() > 0.95) {
+        progress.set(0);
+      }
+      let rafId = 0;
+      const startOpen = () => {
+        animRef.current = animate(progress, 1, {
+          duration: OPEN_DURATION_S,
+          ease: TACTILE_EASE,
+          onComplete: () => {
+            animRef.current = null;
+            onCompleteRef.current?.();
+          },
+        });
+      };
+      // Wait 1 frame from resting cover so inner pages paint/upload to GPU before 3D motion starts
+      if (progress.get() < 0.05) {
+        rafId = window.requestAnimationFrame(startOpen);
+      } else {
+        startOpen();
+      }
+      return () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        animRef.current?.stop();
+        animRef.current = null;
+      };
+    }
+
+    if (!rigPreviouslyActiveRef.current) {
+      progress.set(1);
+    }
+    animRef.current = animate(progress, 0, {
+      duration: CLOSE_DURATION_S,
+      ease: TACTILE_EASE,
+      onComplete: () => {
+        animRef.current = null;
+        onCompleteRef.current?.();
+      },
+    });
+    return () => {
+      animRef.current?.stop();
+      animRef.current = null;
+    };
+  }, [
+    coverTransition,
+    spreadKey,
+    showCoverRig,
+    prefersReducedMotion,
+    progress,
+  ]);
+
+  useEffect(() => {
     rigPreviouslyActiveRef.current = showCoverRig;
   }, [showCoverRig]);
 
   if (showCoverRig) {
     const isClosedResting = spreadKey === "cover" && coverTransition === null;
-    const isOpening = coverTransition === "open";
     const isClosing = coverTransition === "close";
     const showInnerPages = spreadKey !== "cover" || isClosing;
-    const wasRigActive = rigPreviouslyActiveRef.current;
-
-    const rigTransition = isOpening
-      ? OPEN_COVER_TRANSITION
-      : isClosing
-        ? CLOSE_COVER_TRANSITION
-        : RESTING_TRANSITION;
-
-    const outerRigAnimate = isOpening
-      ? {
-          rotateZ: [null, -5, 52, 90],
-          scale: [null, 0.88, 0.74, 1],
-          y: [null, -4, -2, 0],
-        }
-      : isClosing
-        ? {
-            rotateZ: [wasRigActive ? null : 90, 50, -3, 0],
-            scale: [wasRigActive ? null : 1, 0.74, 0.9, 1.18],
-            y: [wasRigActive ? null : 0, -2, -3, 0],
-          }
-        : spreadKey === "cover"
-          ? { rotateZ: 0, scale: 1.18, y: 0 }
-          : { rotateZ: 90, scale: 1, y: 0 };
-
-    const innerRigAnimate = isOpening
-      ? { x: [null, "-23%", "-6%", "0%"] }
-      : isClosing
-        ? { x: [wasRigActive ? null : "0%", "-6%", "-22%", "-25%"] }
-        : spreadKey === "cover"
-          ? { x: "-25%" }
-          : { x: "0%" };
-
-    const coverLeafAnimate = isOpening
-      ? { rotateY: [null, -44, -148, -180] }
-      : isClosing
-        ? { rotateY: [wasRigActive ? null : -180, -142, -38, 0] }
-        : spreadKey === "cover"
-          ? { rotateY: 0 }
-          : { rotateY: -180 };
 
     return (
       <div
-        className="passport-stage-3d relative mx-auto flex items-center justify-center"
+        className={`passport-stage-3d relative mx-auto flex items-center justify-center rounded-[16px] transition-shadow duration-300 ${
+          spreadKey === "identity" && coverTransition === null
+            ? "shadow-[0_18px_40px_rgba(42,24,10,0.16)]"
+            : ""
+        }`}
         style={{ width: "var(--passport-w)", height: "var(--passport-h)" }}
       >
-        {/* Outer Rig (H × W) rotates +90deg CW to become W × H open booklet */}
         <motion.div
-          initial={false}
-          animate={outerRigAnimate}
+          animate={{ rotateZ: 0, y: 0, scale: 1 }}
           whileHover={
             isClosedResting && !prefersReducedMotion
-              ? { rotateZ: -2.5, y: -3 }
+              ? { rotateZ: -2, y: -3 }
               : undefined
           }
           whileTap={
             isClosedResting && !prefersReducedMotion
-              ? { scale: 1.16 }
+              ? { scale: 0.985 }
               : undefined
           }
-          transition={
-            prefersReducedMotion ? { duration: 0 } : rigTransition
-          }
-          onAnimationComplete={() => {
-            if (coverTransition !== null) {
-              onCoverTransitionComplete?.();
-            }
-          }}
-          style={{
-            width: "var(--passport-h)",
-            height: "var(--passport-w)",
-          }}
-          className="passport-preserve-3d relative shrink-0"
+          transition={{ duration: 0.22, ease: TACTILE_EASE }}
+          className="passport-preserve-3d flex items-center justify-center"
         >
-          {/* Inner Rig translates along book X-axis so closed cover and open spread stay centered */}
+          {/* Outer Rig (H × W) rotates +90deg CW to become W × H open booklet */}
           <motion.div
-            initial={false}
-            animate={innerRigAnimate}
-            transition={
-              prefersReducedMotion ? { duration: 0 } : rigTransition
-            }
-            className="passport-preserve-3d relative h-full w-full"
+            style={{
+              width: "var(--passport-h)",
+              height: "var(--passport-w)",
+              rotateZ: rigRotateZ,
+              scale: rigScale,
+              willChange: "transform",
+            }}
+            className="passport-preserve-3d relative shrink-0"
           >
-            {/* Ambient elevation shadow aligned to screen-down (+X in pre-rotated Rig) */}
+            {/* Inner Rig translates along book X-axis so closed cover and open spread stay centered */}
             <motion.div
-              aria-hidden="true"
-              initial={false}
-              animate={{
-                opacity: isOpening
-                  ? [0, 0.25, 0.75, 1]
-                  : isClosing
-                    ? [1, 0.75, 0.25, 0]
-                    : spreadKey === "identity"
-                      ? 1
-                      : 0,
-              }}
-              transition={
-                prefersReducedMotion ? { duration: 0 } : rigTransition
-              }
-              style={{
-                boxShadow: "18px 0 40px rgba(42, 24, 10, 0.16)",
-                transform: "translateZ(-1px)",
-              }}
-              className="pointer-events-none absolute inset-0 rounded-[16px]"
-            />
-
-            {/* Right Base: Stationary bottom half (CapabilitiesBottomPage) */}
-            <div
-              aria-hidden={!showInnerPages}
-              style={{
-                opacity: isClosedResting ? 0 : 1,
-                pointerEvents:
-                  spreadKey === "identity" && !isClosing ? "auto" : "none",
-              }}
-              className="leather-bezel-half-bottom absolute top-0 left-1/2 h-full w-1/2 rounded-r-[16px] rounded-l-none p-[7px] pl-0"
+              style={{ x: innerX, willChange: "transform" }}
+              className="passport-preserve-3d relative h-full w-full"
             >
-              <div className="relative h-full w-full overflow-hidden rounded-r-[9px] rounded-l-[2px] border border-l-0 border-[#DDD6C5] bg-[#FAF7F0]">
-                {showInnerPages && (
-                  <div
-                    style={{
-                      width: "calc(var(--passport-w) - 14px)",
-                      height: "calc(var(--passport-h) / 2 - 7px)",
-                      transform: "translate(-50%, -50%) rotate(-90deg)",
-                    }}
-                    className="absolute top-1/2 left-1/2 overflow-hidden"
-                  >
-                    <CapabilitiesBottomPage
-                      onSelectSkillCategory={callbacks.onSelectSkillCategory}
-                    />
-                  </div>
-                )}
-
-                <motion.div
-                  aria-hidden="true"
-                  initial={false}
-                  animate={
-                    isOpening
-                      ? { opacity: [0.34, 0.24, 0.06, 0] }
-                      : isClosing
-                        ? { opacity: [0, 0.06, 0.24, 0.34] }
-                        : { opacity: 0 }
-                  }
-                  transition={
-                    prefersReducedMotion ? { duration: 0 } : rigTransition
-                  }
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2A180A]/55 via-[#2A180A]/20 to-transparent"
-                />
-              </div>
-            </div>
-
-            {/* Cover Leaf: hinged at left spine (0deg closed -> -180deg open left) */}
-            <motion.div
-              initial={false}
-              animate={coverLeafAnimate}
-              transition={
-                prefersReducedMotion ? { duration: 0 } : rigTransition
-              }
-              style={{ transformOrigin: "left center" }}
-              className="passport-preserve-3d absolute top-0 left-1/2 z-20 h-full w-1/2"
-            >
-              {/* Front Face: Closed Leather Cover */}
-              <div
-                aria-hidden={spreadKey !== "cover"}
-                style={{
-                  transform: "translateZ(1.5px)",
-                  pointerEvents: isClosedResting ? "auto" : "none",
-                }}
-                className="passport-backface-hidden leather-cover-surface absolute inset-0 overflow-hidden rounded-[2px_16px_16px_2px]"
-              >
-                {isClosedResting ? (
-                  <button
-                    type="button"
-                    onClick={onOpenCover}
-                    aria-label="Open Advaya Verma Portfolio Passport"
-                    className="group relative h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A44D]"
-                  >
-                    <PassportCoverArtwork
-                      showPrompt
-                      svgPreserveAspectRatio="xMidYMid slice"
-                    />
-                  </button>
-                ) : (
-                  <div className="relative h-full w-full">
-                    <PassportCoverArtwork
-                      showPrompt={false}
-                      svgPreserveAspectRatio="xMidYMid slice"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Back Face: Inside Front Cover -> Top Half (IdentityTopPage) */}
+              {/* Right Base: Stationary bottom half (CapabilitiesBottomPage) */}
               <div
                 aria-hidden={!showInnerPages}
                 style={{
-                  transform: "rotateY(180deg) translateZ(0.5px)",
+                  opacity: isClosedResting ? 0 : 1,
                   pointerEvents:
                     spreadKey === "identity" && !isClosing ? "auto" : "none",
                 }}
-                className="passport-backface-hidden leather-bezel-half-top absolute inset-0 rounded-l-[16px] rounded-r-none p-[7px] pr-0"
+                className="leather-bezel-half-bottom absolute top-0 left-1/2 h-full w-1/2 rounded-r-[16px] rounded-l-none p-[7px] pl-0"
               >
-                <div className="relative h-full w-full overflow-hidden rounded-l-[9px] rounded-r-[2px] border border-[#DDD6C5] bg-[#FAF7F0]">
+                <div
+                  style={{ contain: "layout paint" }}
+                  className="relative h-full w-full overflow-hidden rounded-r-[9px] rounded-l-[2px] border border-l-0 border-[#DDD6C5] bg-[#FAF7F0]"
+                >
                   {showInnerPages && (
                     <div
                       style={{
@@ -436,47 +374,110 @@ export function PassportBooklet({
                       }}
                       className="absolute top-1/2 left-1/2 overflow-hidden"
                     >
-                      <IdentityTopPage onOpenBio={callbacks.onOpenBio} />
+                      <CapabilitiesBottomPage
+                        onSelectSkillCategory={callbacks.onSelectSkillCategory}
+                      />
                     </div>
                   )}
 
                   <motion.div
                     aria-hidden="true"
-                    initial={false}
-                    animate={
-                      isOpening
-                        ? { opacity: [0.24, 0.2, 0.08, 0] }
-                        : isClosing
-                          ? { opacity: [0, 0.08, 0.2, 0.24] }
-                          : { opacity: 0 }
-                    }
-                    transition={
-                      prefersReducedMotion ? { duration: 0 } : rigTransition
-                    }
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#2A180A]/45 via-transparent to-transparent"
+                    style={{ opacity: rightShadowOpacity, willChange: "opacity" }}
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2A180A]/55 via-[#2A180A]/20 to-transparent"
                   />
                 </div>
               </div>
-            </motion.div>
 
-            {/* Center Spine Fold Shadow (vertical along spine, rotates +90deg CW to horizontal) */}
-            <motion.div
-              aria-hidden="true"
-              initial={false}
-              animate={{
-                opacity: isOpening
-                  ? [0, 0, 0.65, 1]
-                  : isClosing
-                    ? [1, 0.65, 0, 0]
-                    : spreadKey === "identity"
-                      ? 1
-                      : 0,
-              }}
-              transition={
-                prefersReducedMotion ? { duration: 0 } : rigTransition
-              }
-              className="spine-crease-shadow-vertical pointer-events-none absolute inset-y-0 left-1/2 z-30 w-[18px] -translate-x-1/2"
-            />
+              {/* Cover Leaf: hinged at left spine (0deg closed -> -180deg open left) */}
+              <motion.div
+                style={{
+                  transformOrigin: "left center",
+                  rotateY: coverRotateY,
+                  willChange: "transform",
+                }}
+                className="passport-preserve-3d absolute top-0 left-1/2 z-20 h-full w-1/2"
+              >
+                {/* Front Face: Closed Leather Cover */}
+                <div
+                  aria-hidden={spreadKey !== "cover"}
+                  style={{
+                    transform: "translateZ(1.5px)",
+                    pointerEvents: isClosedResting ? "auto" : "none",
+                    contain: "layout paint",
+                    willChange: "transform",
+                  }}
+                  className={`passport-backface-hidden absolute inset-0 overflow-hidden rounded-[2px_16px_16px_2px] ${
+                  isClosedResting
+                    ? "leather-cover-surface"
+                    : "leather-cover-surface-3d"
+                }`}
+                >
+                  {isClosedResting ? (
+                    <button
+                      type="button"
+                      onClick={onOpenCover}
+                      aria-label="Open Advaya Verma Portfolio Passport"
+                      className="group relative h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A44D]"
+                    >
+                      <PassportCoverArtwork
+                        showPrompt
+                        svgPreserveAspectRatio="xMidYMid slice"
+                      />
+                    </button>
+                  ) : (
+                    <div className="relative h-full w-full">
+                      <PassportCoverArtwork
+                        showPrompt={false}
+                        svgPreserveAspectRatio="xMidYMid slice"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Back Face: Inside Front Cover -> Top Half (IdentityTopPage) */}
+                <div
+                  aria-hidden={!showInnerPages}
+                  style={{
+                    transform: "rotateY(180deg) translateZ(0.5px)",
+                    pointerEvents:
+                      spreadKey === "identity" && !isClosing ? "auto" : "none",
+                    willChange: "transform",
+                  }}
+                  className="passport-backface-hidden leather-bezel-half-top absolute inset-0 rounded-l-[16px] rounded-r-none p-[7px] pr-0"
+                >
+                  <div
+                    style={{ contain: "layout paint" }}
+                    className="relative h-full w-full overflow-hidden rounded-l-[9px] rounded-r-[2px] border border-[#DDD6C5] bg-[#FAF7F0]"
+                  >
+                    {showInnerPages && (
+                      <div
+                        style={{
+                          width: "calc(var(--passport-w) - 14px)",
+                          height: "calc(var(--passport-h) / 2 - 7px)",
+                          transform: "translate(-50%, -50%) rotate(-90deg)",
+                        }}
+                        className="absolute top-1/2 left-1/2 overflow-hidden"
+                      >
+                        <IdentityTopPage onOpenBio={callbacks.onOpenBio} />
+                      </div>
+                    )}
+
+                    <motion.div
+                      aria-hidden="true"
+                      style={{ opacity: backShadowOpacity, willChange: "opacity" }}
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#2A180A]/45 via-transparent to-transparent"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Center Spine Fold Shadow (vertical along spine, rotates +90deg CW to horizontal) */}
+              <motion.div
+                aria-hidden="true"
+                style={{ opacity: spineOpacity, willChange: "opacity" }}
+                className="spine-crease-shadow-vertical pointer-events-none absolute inset-y-0 left-1/2 z-30 w-[18px] -translate-x-1/2"
+              />
+            </motion.div>
           </motion.div>
         </motion.div>
       </div>
