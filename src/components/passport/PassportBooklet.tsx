@@ -100,7 +100,7 @@ function renderSpreadHalves(
         ),
         bottom: (
           <StampHalfPage
-            stamps={PASSPORT_STAMPS.slice(10, 12)}
+            stamps={PASSPORT_STAMPS.slice(10, 13)}
             onSelectStamp={handleStampClick}
           />
         ),

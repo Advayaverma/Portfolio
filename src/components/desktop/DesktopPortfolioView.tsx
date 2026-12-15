@@ -277,7 +277,7 @@ export function DesktopPortfolioView({
                 onClick={() => scrollToSection("projects")}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#161616] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2F2F2D]"
               >
-                Explore 12 Stamps
+                Explore {PASSPORT_STAMPS.length} Stamps
                 <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
               <a
@@ -562,15 +562,15 @@ export function DesktopPortfolioView({
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <SectionHeader
                 eyebrow="PASSPORT STAMPS"
-                title="12 of 12 stamped"
-                subtitle="9 shipped builds and 3 verified credentials. Select any stamp to inspect full technical details."
+                title={`${PASSPORT_STAMPS.length} of ${PASSPORT_STAMPS.length} stamped`}
+                subtitle="10 shipped builds and 3 verified credentials. Select any stamp to inspect full technical details."
               />
 
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
-                    { key: "all", label: "All (12)" },
-                    { key: "project", label: "Projects (9)" },
+                    { key: "all", label: `All (${PASSPORT_STAMPS.length})` },
+                    { key: "project", label: "Projects (10)" },
                     { key: "certification", label: "Certifications (3)" },
                   ] as const
                 ).map((tab) => (
@@ -830,7 +830,7 @@ export function DesktopPortfolioView({
                 &copy; {new Date().getFullYear()} {profile.name}
               </p>
               <p className="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#8C867C] uppercase">
-                P&lt;IND&lt;&lt;ADVAYA&lt;VERMA&lt;&lt;09PRJ&lt;03CRT&lt;01EXP&lt;&lt;VITAP&lt;2027
+                P&lt;IND&lt;&lt;ADVAYA&lt;VERMA&lt;&lt;10PRJ&lt;03CRT&lt;01EXP&lt;&lt;VITAP&lt;2027
               </p>
             </div>
           </footer>

@@ -9,13 +9,13 @@ A tactile archival-passport developer portfolio built with **React 19**, **TypeS
 - **Mobile Story Passport (`src/components/mobile/MobileStoryView.tsx`)**
   - **9-Chapter Story Flow:** Segmented top progress bar, keyboard (`ArrowLeft` / `ArrowRight` / `Space`) and tap navigation, and a floating bottom pill footer.
   - **Interactive Leather Cover & 3D Spine Flips:** Espresso leather passport cover with a radial sunburst, guilloche rosette, and tilt-to-open transition into a two-page booklet featuring CSS 3D `rotateX` page flips.
-  - **Flagship Archway & 12 Passport Stamps:** Gold portal archway with 5 floating milestone cards, 12 vector rubber-ink stamps (9 shipped projects + 3 certifications), experience/education spread, MRZ summary footer, and light astrolabe contact page.
+  - **Flagship Archway & 13 Passport Stamps:** Gold portal archway with 5 floating milestone cards, 13 vector rubber-ink stamps (10 shipped projects + 3 certifications), experience/education spread, MRZ summary footer, and light astrolabe contact page.
   - **All Sections View (`ArchiveHubView.tsx`):** Quick switch to a single-page readable archive of all bio, skills, projects, experience, education, certifications, and resume download.
 - **Widescreen Desktop Portfolio (`src/components/desktop/DesktopPortfolioView.tsx`)**
   - **Scroll Progress & Keyboard Navigation:** Top scroll-progress hairline, sticky section navigation (`1`–`6` key shortcuts), and scroll-reveal transitions respecting `prefers-reduced-motion`.
   - **Asymmetric Identity Hero:** Bio, links, and resume CTA alongside an interactive passport card that toggles between open identity/summary pages and the closed leather cover.
   - **Archway + Live Dossier Inspector:** Select any of the 5 flagship archway cards to preview its full engineering highlights and stack live.
-  - **Capabilities Ledger, Filterable Stamp Grid & Open-Book Track Record:** 6 skill domains, filterable 12-stamp matrix (`All`, `Projects`, `Certifications`), side-by-side experience & academic ledger, and light astrolabe contact footer.
+  - **Capabilities Ledger, Filterable Stamp Grid & Open-Book Track Record:** 6 skill domains, filterable 13-stamp matrix (`All`, `Projects`, `Certifications`), side-by-side experience & academic ledger, and light astrolabe contact footer.
 
 ## Tech Stack
 

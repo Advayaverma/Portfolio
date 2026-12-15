@@ -101,7 +101,7 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
     }
   });
 
-  it("renders all 9 projects, 3 certifications, experience, education, and resume in Full Archive view", () => {
+  it("renders all 10 projects, 3 certifications, experience, education, and resume in Full Archive view", () => {
     mockDeviceViewport("mobile");
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /All sections/i }));
@@ -121,6 +121,23 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
 
     const resumeLink = screen.getByRole("link", { name: /Resume PDF/i });
     expect(resumeLink).toHaveAttribute("href", profile.resumeFile);
+  });
+
+  it("renders all 13 stamps on spreads and summary MRZ footer", () => {
+    mockDeviceViewport("mobile");
+    render(<App />);
+    const tabs = screen.getAllByRole("tab");
+
+    fireEvent.click(tabs[5]!);
+    expect(
+      screen.getByText(/Interactive 3D Radiator Springs portfolio/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/OCI 2025 Certified Generative AI Professional/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(tabs[7]!);
+    expect(screen.getByText(/13 \/ 13 STAMPS COLLECTED/i)).toBeInTheDocument();
   });
 
   it("renders light astrolabe contact outro with exact profile links", () => {
@@ -157,10 +174,23 @@ describe("Desktop Widescreen Portfolio (auto-detected on laptop/PC)", () => {
       expect(screen.getByText(category)).toBeInTheDocument();
     }
 
-    // All 9 projects & 3 certifications visible in Stamp Grid
+    // All 10 projects & 3 certifications visible in Stamp Grid (including 3D Portfolio)
     for (const project of projects) {
       expect(screen.getAllByText(project.title).length).toBeGreaterThan(0);
     }
+    expect(
+      screen.getByRole("link", {
+        name: /3D Developer Portfolio — Interactive Radiator Springs World GitHub/i,
+      })
+    ).toHaveAttribute("href", "https://github.com/Advayaverma/3D-Portfolio");
+    expect(
+      screen.getByRole("link", {
+        name: /3D Developer Portfolio — Interactive Radiator Springs World Live Demo/i,
+      })
+    ).toHaveAttribute(
+      "href",
+      "https://portfolio-gamma-five-ywz9lit5wr.vercel.app/"
+    );
     for (const cert of certifications) {
       expect(screen.getByText(cert.title)).toBeInTheDocument();
     }

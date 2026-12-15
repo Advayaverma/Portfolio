@@ -248,6 +248,29 @@ export const projects = [
     github: "https://github.com/Advayaverma/Chemical-Risk-Analyzer",
     demo: "",
   },
+  {
+    title: "3D Developer Portfolio — Interactive Radiator Springs World",
+    tech: [
+      "React 19",
+      "TypeScript",
+      "Three.js",
+      "Tailwind CSS",
+      "Framer Motion",
+      "GSAP",
+      "OGL",
+      "Vite",
+    ],
+    description:
+      "An interactive Cars-themed developer portfolio featuring an explorable 3D Radiator Springs drive-through built with Three.js alongside a racing-inspired Classic View toggle.",
+    highlights: [
+      "Built an explorable 3D Radiator Springs world using Three.js (@react-three/fiber, @react-three/drei) with Journey Mode and Free Drive controls (WASD, Arrow keys, Shift boost, and mobile touch controls).",
+      "Implemented interactive Route 66 landmarks and NPC pit-crew dialogues (Mater, Fillmore, Sally, Luigi & Guido, Flo, Ramone, and Doc Hudson) paired with animated telemetry pit-stop overlays.",
+      "Added a Classic View toggle featuring ReactBits WebGL Aurora and text effects, Framer Motion scroll progress, a draggable 3D Telemetry Skill Sphere, and an interactive Pit-Garage Project Shelf modal.",
+      "Configured automatic fallback to Classic View when prefers-reduced-motion is enabled and deployed on Vercel.",
+    ],
+    github: "https://github.com/Advayaverma/3D-Portfolio",
+    demo: "https://portfolio-gamma-five-ywz9lit5wr.vercel.app/",
+  },
 ];
 
 export const experience = [

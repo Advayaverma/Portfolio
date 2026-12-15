@@ -3,7 +3,7 @@ import type { PassportStamp, StampInk, StampMotif } from "../../data/passportMap
 interface PassportStampSvgProps {
   stamp: PassportStamp;
   className?: string;
-  size?: "grid" | "fanned" | "mini";
+  size?: "grid" | "compact" | "fanned" | "mini";
 }
 
 const INK_HEX: Record<StampInk, string> = {
@@ -125,6 +125,18 @@ function StampMotifIcon({
           <path d="M43 63h14" strokeLinecap="round" />
         </g>
       );
+    case "cube":
+      return (
+        <g stroke={color} strokeWidth="1.6" fill="none" strokeLinejoin="round">
+          <polygon
+            points="50,36 64,44 64,58 50,66 36,58 36,44"
+            fill={color}
+            fillOpacity="0.12"
+          />
+          <polyline points="36,44 50,52 64,44" />
+          <line x1="50" y1="52" x2="50" y2="66" />
+        </g>
+      );
   }
 }
 
@@ -138,9 +150,11 @@ export function PassportStampSvg({
   const dimensions =
     size === "mini"
       ? "h-12 w-12"
-      : size === "fanned"
-        ? "h-24 w-24 sm:h-28 sm:w-28"
-        : "h-[86px] w-[86px] sm:h-[98px] sm:w-[98px]";
+      : size === "compact"
+        ? "h-[66px] w-[66px] sm:h-[74px] sm:w-[74px]"
+        : size === "fanned"
+          ? "h-24 w-24 sm:h-28 sm:w-28"
+          : "h-[86px] w-[86px] sm:h-[98px] sm:w-[98px]";
 
   return (
     <svg

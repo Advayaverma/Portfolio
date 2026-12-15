@@ -199,22 +199,38 @@ export function StampHalfPage({
   stamps: readonly PassportStamp[];
   onSelectStamp?: (stamp: PassportStamp) => void;
 }) {
+  const isThreeCol = stamps.length === 3;
   return (
-    <div className="grid h-full grid-cols-2">
+    <div
+      className={`grid h-full ${isThreeCol ? "grid-cols-3" : "grid-cols-2"}`}
+    >
       {stamps.map((stamp, idx) => (
         <button
           key={stamp.id}
           type="button"
           disabled={!onSelectStamp}
           onClick={() => onSelectStamp?.(stamp)}
-          className={`group flex flex-col items-center justify-center px-2.5 py-2 text-center transition-colors ${
-            onSelectStamp ? "cursor-pointer hover:bg-[#F3EDE0]/55" : ""
-          } ${idx === 0 ? "border-r border-dashed border-[#DFD8C9]" : ""}`}
+          className={`group flex flex-col items-center justify-center text-center transition-colors ${
+            isThreeCol ? "px-1.5 py-2" : "px-2.5 py-2"
+          } ${onSelectStamp ? "cursor-pointer hover:bg-[#F3EDE0]/55" : ""} ${
+            idx < stamps.length - 1
+              ? "border-r border-dashed border-[#DFD8C9]"
+              : ""
+          }`}
         >
           <div className="transition-transform duration-200 group-hover:-translate-y-0.5">
-            <PassportStampSvg stamp={stamp} size="grid" />
+            <PassportStampSvg
+              stamp={stamp}
+              size={isThreeCol ? "compact" : "grid"}
+            />
           </div>
-          <p className="mt-1.5 line-clamp-2 max-w-[136px] text-[10px] leading-[1.3] font-medium text-[#2B2B29] sm:text-[10.5px]">
+          <p
+            className={`mt-1.5 line-clamp-2 font-medium text-[#2B2B29] ${
+              isThreeCol
+                ? "max-w-[96px] text-[8.5px] leading-[1.25] sm:text-[9px]"
+                : "max-w-[136px] text-[10px] leading-[1.3] sm:text-[10.5px]"
+            }`}
+          >
             {stamp.caption}
           </p>
         </button>
@@ -377,7 +393,7 @@ export function SummaryBottomPage({
           P&lt;IND&lt;&lt;ADVAYA&lt;VERMA&lt;&lt;PORTFOLIO&lt;2026&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
         </p>
         <p className="truncate">
-          09PRJ&lt;03CRT&lt;01EXP&lt;&lt;VITAP&lt;CSE2027&lt;&lt;IDMVALLEY&lt;&lt;
+          10PRJ&lt;03CRT&lt;01EXP&lt;&lt;VITAP&lt;CSE2027&lt;&lt;IDMVALLEY&lt;&lt;
         </p>
       </div>
     </div>

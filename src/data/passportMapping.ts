@@ -39,7 +39,8 @@ export type StampMotif =
   | "flask"
   | "award"
   | "nodes"
-  | "trophy";
+  | "trophy"
+  | "cube";
 
 export type PastelCardTone = "ice" | "lilac" | "butter" | "mint" | "rose";
 
@@ -274,8 +275,22 @@ export const PASSPORT_STAMPS: readonly PassportStamp[] = [
     project: getProjectAt(8),
   },
   {
-    id: "cert-oracle-genai",
+    id: "3d-portfolio",
     index: 10,
+    spreadIndex: 2,
+    stampTitle: "3D WORLD",
+    stampSub: "THREE.JS",
+    caption: "Interactive 3D Radiator Springs portfolio & Classic View",
+    ink: "cobalt",
+    shape: "triangle",
+    motif: "cube",
+    tiltDeg: 5,
+    kind: "project",
+    project: getProjectAt(9),
+  },
+  {
+    id: "cert-oracle-genai",
+    index: 11,
     spreadIndex: 2,
     stampTitle: "ORACLE GENAI",
     stampSub: "OCT 2025",
@@ -283,13 +298,13 @@ export const PASSPORT_STAMPS: readonly PassportStamp[] = [
     ink: "marigold",
     shape: "circle",
     motif: "award",
-    tiltDeg: 6,
+    tiltDeg: -4,
     kind: "certification",
     certification: getCertificationAt(0),
   },
   {
     id: "cert-hashgraph",
-    index: 11,
+    index: 12,
     spreadIndex: 2,
     stampTitle: "HASHGRAPH",
     stampSub: "MAR 2026",
@@ -297,13 +312,13 @@ export const PASSPORT_STAMPS: readonly PassportStamp[] = [
     ink: "emerald",
     shape: "hexagon",
     motif: "nodes",
-    tiltDeg: -4,
+    tiltDeg: 4,
     kind: "certification",
     certification: getCertificationAt(1),
   },
   {
     id: "cert-hacktoberfest",
-    index: 12,
+    index: 13,
     spreadIndex: 2,
     stampTitle: "HACKTOBER 26",
     stampSub: "WINNER",
@@ -311,7 +326,7 @@ export const PASSPORT_STAMPS: readonly PassportStamp[] = [
     ink: "crimson",
     shape: "scalloped",
     motif: "trophy",
-    tiltDeg: 5,
+    tiltDeg: -5,
     kind: "certification",
     certification: getCertificationAt(2),
   },
@@ -346,7 +361,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
   {
     id: "stamps-1",
     eyebrow: "PASSPORT STAMPS",
-    headlineLine1: "12 of 12",
+    headlineLine1: "13 of 13",
     headlineLine2: "stamped · I",
     theme: "light",
     passportMode: "open",
@@ -354,7 +369,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
   {
     id: "stamps-2",
     eyebrow: "PASSPORT STAMPS",
-    headlineLine1: "12 of 12",
+    headlineLine1: "13 of 13",
     headlineLine2: "stamped · II",
     theme: "light",
     passportMode: "open",
@@ -362,7 +377,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
   {
     id: "stamps-3",
     eyebrow: "PROJECTS & CERTS",
-    headlineLine1: "12 of 12",
+    headlineLine1: "13 of 13",
     headlineLine2: "stamped · III",
     theme: "light",
     passportMode: "open",
