@@ -1,9 +1,9 @@
-# Gravitas ephemeral session state
-.gravitas/sessions/
+# Local agent planning, memory & knowledge graph artifacts (keep out of GitHub)
+.gravitas/
+.planning/
+graphify-out/
 SESSION_FAILURES.md
-
-# Graphify cache
-graphify-out/.cache/
+GRAVITAS_MEMORY.md
 
 # OS / Editor
 .DS_Store
