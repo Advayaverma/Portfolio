@@ -231,4 +231,54 @@ describe("Desktop Widescreen Portfolio (auto-detected on laptop/PC)", () => {
       screen.getByRole("heading", { level: 1, name: profile.name })
     ).toBeInTheDocument();
   });
+
+  it("activates Stamps in the top nav bar when scrolling through a tall Stamps section", () => {
+    mockDeviceViewport("desktop");
+
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb: FrameRequestCallback) => {
+        cb(0);
+        return 1;
+      });
+
+    try {
+      render(<App />);
+
+      const sectionTops: Record<string, number> = {
+        about: -2600,
+        highlights: -1800,
+        skills: -1000,
+        projects: 100,
+        experience: 2500,
+        contact: 3200,
+      };
+
+      for (const [id, top] of Object.entries(sectionTops)) {
+        const el = document.getElementById(id);
+        expect(el).not.toBeNull();
+        if (el) {
+          el.getBoundingClientRect = () =>
+            ({
+              top,
+              bottom: top + (id === "projects" ? 2400 : 600),
+              left: 0,
+              right: 1200,
+              width: 1200,
+              height: id === "projects" ? 2400 : 600,
+              x: 0,
+              y: top,
+              toJSON: () => ({}),
+            }) as DOMRect;
+        }
+      }
+
+      fireEvent.scroll(window);
+
+      const stampsNavBtn = screen.getByRole("button", { name: /Stamps 4/i });
+      expect(stampsNavBtn.className).toContain("bg-[#161616]");
+    } finally {
+      rafSpy.mockRestore();
+    }
+  });
 });

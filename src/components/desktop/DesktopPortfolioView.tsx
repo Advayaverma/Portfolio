@@ -80,34 +80,60 @@ export function DesktopPortfolioView({
     }
   }, []);
 
-  // Track active section cleanly via IntersectionObserver
+  // Track active section by scroll position so tall sections (e.g. Stamps) are never skipped
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+    const updateActiveSection = () => {
+      const elements = DESKTOP_SECTIONS.map((sec) => ({
+        id: sec.id,
+        el: document.getElementById(sec.id),
+      })).filter(
+        (item): item is { id: SectionId; el: HTMLElement } => item.el !== null
+      );
 
-    const elements = DESKTOP_SECTIONS.map((sec) =>
-      document.getElementById(sec.id)
-    ).filter((el): el is HTMLElement => el !== null);
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (!first || !last) return;
 
-    if (elements.length === 0) return;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const atBottom =
+        scrollHeight > window.innerHeight &&
+        window.innerHeight + window.scrollY >= scrollHeight - 2;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const top = visible[0];
-        if (top && top.target.id) {
-          setActiveSection(top.target.id as SectionId);
+      if (atBottom) {
+        setActiveSection(last.id);
+        return;
+      }
+
+      const triggerLine = Math.max(120, window.innerHeight * 0.25);
+      let current: SectionId = first.id;
+
+      for (const { id, el } of elements) {
+        if (el.getBoundingClientRect().top <= triggerLine) {
+          current = id;
         }
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
+      }
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      setActiveSection(current);
+    };
 
-    return () => observer.disconnect();
+    let rafId = 0;
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateActiveSection();
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
   }, []);
 
   // Keyboard shortcuts: 1-6 jump cleanly to sections when modal is closed
