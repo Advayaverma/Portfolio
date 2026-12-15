@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -16,7 +16,6 @@ import {
 import { profile } from "../../data/portfolio";
 import { ArchwayHighlights } from "../artwork/ArchwayHighlights";
 import { AstrolabeOutro } from "../artwork/AstrolabeOutro";
-import { PassportCoverArt } from "../artwork/PassportCoverArt";
 import { ArchiveHubView } from "../archive/ArchiveHubView";
 import {
   DetailDrawer,
@@ -50,13 +49,15 @@ export function MobileStoryView({
   const prefersReducedMotion = useReducedMotion();
   const [viewMode, setViewMode] = useState<"story" | "archive">("story");
   const [chapterIndex, setChapterIndex] = useState(0);
-  const [isCoverTilting, setIsCoverTilting] = useState(false);
+  const [coverTransition, setCoverTransition] = useState<
+    "open" | "close" | null
+  >(null);
+  const [rigActiveOnIdentity, setRigActiveOnIdentity] = useState(false);
   const [ctaReady, setCtaReady] = useState(false);
   const [shareFeedback, setShareFeedback] = useState(false);
   const [detailModal, setDetailModal] = useState<DetailModalPayload | null>(
     null
   );
-  const coverTimerRef = useRef<number | null>(null);
 
   const chapter = STORY_CHAPTERS[chapterIndex] ?? STORY_CHAPTERS[0];
 
@@ -66,42 +67,65 @@ export function MobileStoryView({
       return;
     }
     setCtaReady(false);
-    const t = window.setTimeout(() => setCtaReady(true), 650);
+    const delay = chapterIndex === 1 && rigActiveOnIdentity ? 820 : 650;
+    const t = window.setTimeout(() => setCtaReady(true), delay);
     return () => window.clearTimeout(t);
-  }, [chapterIndex, prefersReducedMotion]);
+  }, [chapterIndex, rigActiveOnIdentity, prefersReducedMotion]);
 
   useEffect(() => {
-    return () => {
-      if (coverTimerRef.current !== null) {
-        window.clearTimeout(coverTimerRef.current);
+    if (coverTransition === null) return;
+    const fallbackMs = coverTransition === "open" ? 1050 : 880;
+    const t = window.setTimeout(() => setCoverTransition(null), fallbackMs);
+    return () => window.clearTimeout(t);
+  }, [coverTransition]);
+
+  const navigateToChapter = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.max(
+        0,
+        Math.min(STORY_CHAPTERS.length - 1, nextIndex)
+      );
+      if (clamped === chapterIndex) return;
+
+      if (prefersReducedMotion) {
+        setCoverTransition(null);
+        setRigActiveOnIdentity(false);
+        setChapterIndex(clamped);
+        return;
       }
-    };
-  }, []);
+
+      if (chapterIndex === 0 && clamped === 1) {
+        setCoverTransition("open");
+        setRigActiveOnIdentity(true);
+        setChapterIndex(1);
+        return;
+      }
+
+      if (chapterIndex === 1 && clamped === 0) {
+        setCoverTransition("close");
+        setRigActiveOnIdentity(false);
+        setChapterIndex(0);
+        return;
+      }
+
+      setCoverTransition(null);
+      setRigActiveOnIdentity(false);
+      setChapterIndex(clamped);
+    },
+    [chapterIndex, prefersReducedMotion]
+  );
 
   const handleOpenCover = useCallback(() => {
-    if (isCoverTilting) return;
-    if (prefersReducedMotion) {
-      setChapterIndex(1);
-      return;
-    }
-    setIsCoverTilting(true);
-    coverTimerRef.current = window.setTimeout(() => {
-      setIsCoverTilting(false);
-      setChapterIndex(1);
-    }, 460);
-  }, [isCoverTilting, prefersReducedMotion]);
+    navigateToChapter(1);
+  }, [navigateToChapter]);
 
   const goNext = useCallback(() => {
-    if (chapterIndex === 0) {
-      handleOpenCover();
-      return;
-    }
-    setChapterIndex((prev) => Math.min(STORY_CHAPTERS.length - 1, prev + 1));
-  }, [chapterIndex, handleOpenCover]);
+    navigateToChapter(chapterIndex + 1);
+  }, [chapterIndex, navigateToChapter]);
 
   const goPrev = useCallback(() => {
-    setChapterIndex((prev) => Math.max(0, prev - 1));
-  }, []);
+    navigateToChapter(chapterIndex - 1);
+  }, [chapterIndex, navigateToChapter]);
 
   useEffect(() => {
     if (viewMode !== "story" || detailModal) return;
@@ -145,6 +169,8 @@ export function MobileStoryView({
     return (
       <ArchiveHubView
         onOpenPassport={() => {
+          setCoverTransition(null);
+          setRigActiveOnIdentity(false);
           setChapterIndex(0);
           setViewMode("story");
         }}
@@ -208,7 +234,7 @@ export function MobileStoryView({
                   role="tab"
                   aria-selected={idx === chapterIndex}
                   aria-label={`Go to ${item.eyebrow}: ${item.headlineLine1} ${item.headlineLine2}`}
-                  onClick={() => setChapterIndex(idx)}
+                  onClick={() => navigateToChapter(idx)}
                   className="group flex h-4 flex-1 cursor-pointer items-center"
                 >
                   <span
@@ -226,7 +252,7 @@ export function MobileStoryView({
           <div className="mt-2.5 flex items-center justify-between">
             <button
               type="button"
-              onClick={() => setChapterIndex(0)}
+              onClick={() => navigateToChapter(0)}
               aria-label="Return to passport cover"
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#C8A44D]/55 bg-[#563824] text-[10px] font-bold tracking-wider text-[#FAF7F0]"
             >
@@ -284,17 +310,21 @@ export function MobileStoryView({
 
         {/* Main Artifact Stage */}
         <section className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-3 pb-1 sm:px-4">
-          {chapter.id === "cover" && (
+          {(chapter.id === "cover" || isOpenSpreadKey(chapter.id)) && (
             <motion.div
-              key="stage-cover"
-              initial={prefersReducedMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
+              key="stage-booklet"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
               className="flex w-full items-center justify-center"
             >
-              <PassportCoverArt
-                isTilting={isCoverTilting}
-                onOpen={handleOpenCover}
+              <PassportBooklet
+                spreadKey={chapter.id}
+                callbacks={spreadCallbacks}
+                coverTransition={coverTransition}
+                rigActive={rigActiveOnIdentity}
+                onOpenCover={handleOpenCover}
+                onCoverTransitionComplete={() => setCoverTransition(null)}
               />
             </motion.div>
           )}
@@ -311,21 +341,6 @@ export function MobileStoryView({
                 onSelectProject={(project) =>
                   setDetailModal({ type: "project", project })
                 }
-              />
-            </motion.div>
-          )}
-
-          {isOpenSpreadKey(chapter.id) && (
-            <motion.div
-              key="stage-booklet"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="flex w-full items-center justify-center"
-            >
-              <PassportBooklet
-                spreadKey={chapter.id}
-                callbacks={spreadCallbacks}
               />
             </motion.div>
           )}
@@ -419,7 +434,7 @@ export function MobileStoryView({
           ) : (
             <button
               type="button"
-              onClick={() => setChapterIndex(0)}
+              onClick={() => navigateToChapter(0)}
               aria-label="Replay passport story"
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFD8C9] bg-[#FAF7F0] text-[#9B7827] sm:invisible"
             >

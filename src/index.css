@@ -113,6 +113,15 @@
     0 18px 40px rgba(42, 24, 10, 0.16);
 }
 
+.leather-bezel-half-top {
+  background: linear-gradient(to right, var(--bg-leather-light) 0%, var(--bg-leather) 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 224, 190, 0.12);
+}
+
+.leather-bezel-half-bottom {
+  background: linear-gradient(to right, var(--bg-leather) 0%, var(--bg-leather-dark) 100%);
+}
+
 .spine-crease-shadow {
   background: linear-gradient(
     to bottom,
@@ -124,8 +133,21 @@
   );
 }
 
+.spine-crease-shadow-vertical {
+  background: linear-gradient(
+    to right,
+    rgba(65, 45, 25, 0) 0%,
+    rgba(65, 45, 25, 0.08) 40%,
+    rgba(40, 24, 12, 0.24) 50%,
+    rgba(65, 45, 25, 0.08) 60%,
+    rgba(65, 45, 25, 0) 100%
+  );
+}
+
 /* 3D Passport Page Flip Primitives */
 .passport-stage-3d {
+  --passport-w: min(396px, 92vw, 49dvh);
+  --passport-h: calc(var(--passport-w) * 1.28);
   perspective: 1400px;
 }
 

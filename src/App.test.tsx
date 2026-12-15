@@ -52,7 +52,9 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
     });
     act(() => {
       fireEvent.click(openBtn);
-      vi.advanceTimersByTime(500);
+    });
+    act(() => {
+      vi.advanceTimersByTime(1100);
     });
 
     expect(screen.getByText("ADVAYA VERMA PASSPORT")).toBeInTheDocument();
@@ -61,6 +63,22 @@ describe("Mobile Story View (auto-detected on mobile devices)", () => {
     for (const category of Object.keys(skills)) {
       expect(screen.getByText(category)).toBeInTheDocument();
     }
+
+    // Navigating back from identity returns cleanly to the closed passport cover
+    act(() => {
+      fireEvent.click(
+        screen.getByRole("button", { name: /^Previous chapter$/i })
+      );
+    });
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+
+    expect(
+      screen.getByRole("button", {
+        name: /Open Advaya Verma Portfolio Passport/i,
+      })
+    ).toBeInTheDocument();
   });
 
   it("opens full skill details and full bio modal from identity spread", () => {
