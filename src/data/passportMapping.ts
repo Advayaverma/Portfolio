@@ -389,7 +389,7 @@ export const STORY_CHAPTERS: readonly StoryChapter[] = [
     headlineLine1: "Open to SWE,",
     headlineLine2: "Data & ML roles",
     subtitle: "Reach out to collaborate or download the full resume.",
-    theme: "dark",
+    theme: "light",
     passportMode: "none",
   },
 ];

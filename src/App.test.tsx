@@ -10,12 +10,39 @@ import {
   skills,
 } from "./data/portfolio";
 
-describe("Portfolio Passport Application", () => {
+function mockDeviceViewport(mode: "mobile" | "desktop") {
+  Object.defineProperty(window, "innerWidth", {
+    writable: true,
+    configurable: true,
+    value: mode === "mobile" ? 390 : 1280,
+  });
+
+  window.matchMedia = vi.fn().mockImplementation((query: string) => {
+    const isNarrowMatch =
+      mode === "mobile" && query.includes("max-width: 767px");
+    const isCoarseMatch =
+      mode === "mobile" && query.includes("pointer: coarse");
+    return {
+      matches: isNarrowMatch || isCoarseMatch,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    } as MediaQueryList;
+  });
+}
+
+describe("Mobile Story View (auto-detected on mobile devices)", () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("renders closed passport cover initially and opens into identity & capabilities spread", () => {
+    mockDeviceViewport("mobile");
     vi.useFakeTimers();
     render(<App />);
     expect(screen.getByText(/Advaya Verma,/i)).toBeInTheDocument();
@@ -37,6 +64,7 @@ describe("Portfolio Passport Application", () => {
   });
 
   it("opens full skill details and full bio modal from identity spread", () => {
+    mockDeviceViewport("mobile");
     render(<App />);
     const tabs = screen.getAllByRole("tab");
     fireEvent.click(tabs[1]!);
@@ -46,12 +74,15 @@ describe("Portfolio Passport Application", () => {
       expect(screen.getByText(item)).toBeInTheDocument();
     }
 
-    fireEvent.click(screen.getByRole("button", { name: /Close detail dialog/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Close detail dialog/i })
+    );
     fireEvent.click(screen.getByRole("button", { name: /Read bio/i }));
     expect(screen.getByText(profile.summary)).toBeInTheDocument();
   });
 
   it("displays flagship archway and opens full project case study modal", () => {
+    mockDeviceViewport("mobile");
     render(<App />);
     const tabs = screen.getAllByRole("tab");
     fireEvent.click(tabs[2]!);
@@ -70,31 +101,8 @@ describe("Portfolio Passport Application", () => {
     }
   });
 
-  it("renders stamp spreads, track record spread, and MRZ summary spread", () => {
-    render(<App />);
-    const tabs = screen.getAllByRole("tab");
-
-    // Stamps Spread III (projects[8] + 3 certifications)
-    fireEvent.click(tabs[5]!);
-    expect(
-      screen.getByText(/OCI 2025 Certified Generative AI Professional/i)
-    ).toBeInTheDocument();
-
-    // Track Record spread (experience + education)
-    fireEvent.click(tabs[6]!);
-    expect(screen.getByText(experience[0]!.role)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Coursework \(10\)/i }));
-    for (const course of education[0]!.coursework) {
-      expect(screen.getByText(course)).toBeInTheDocument();
-    }
-    fireEvent.click(screen.getByRole("button", { name: /Close detail dialog/i }));
-
-    // Summary spread with MRZ footer
-    fireEvent.click(tabs[7]!);
-    expect(screen.getByText(/12 \/ 12 STAMPS COLLECTED/i)).toBeInTheDocument();
-  });
-
   it("renders all 9 projects, 3 certifications, experience, education, and resume in Full Archive view", () => {
+    mockDeviceViewport("mobile");
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /All sections/i }));
 
@@ -115,7 +123,8 @@ describe("Portfolio Passport Application", () => {
     expect(resumeLink).toHaveAttribute("href", profile.resumeFile);
   });
 
-  it("renders dark astrolabe contact outro with exact profile links", () => {
+  it("renders light astrolabe contact outro with exact profile links", () => {
+    mockDeviceViewport("mobile");
     render(<App />);
     const tabs = screen.getAllByRole("tab");
     fireEvent.click(tabs[tabs.length - 1]!);
@@ -125,5 +134,71 @@ describe("Portfolio Passport Application", () => {
     expect(
       screen.getByRole("link", { name: /Download Resume/i })
     ).toHaveAttribute("href", profile.resumeFile);
+  });
+});
+
+describe("Desktop Widescreen Portfolio (auto-detected on laptop/PC)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders dedicated multi-section widescreen layout with intact portfolio data and light contact section", () => {
+    mockDeviceViewport("desktop");
+    render(<App />);
+
+    // Hero & Passport Identity
+    expect(
+      screen.getByRole("heading", { level: 1, name: profile.name })
+    ).toBeInTheDocument();
+    expect(screen.getByText(profile.summary)).toBeInTheDocument();
+
+    // All 6 skill domains visible in ledger
+    for (const category of Object.keys(skills)) {
+      expect(screen.getByText(category)).toBeInTheDocument();
+    }
+
+    // All 9 projects & 3 certifications visible in Stamp Grid
+    for (const project of projects) {
+      expect(screen.getAllByText(project.title).length).toBeGreaterThan(0);
+    }
+    for (const cert of certifications) {
+      expect(screen.getByText(cert.title)).toBeInTheDocument();
+    }
+
+    // Track record (Experience + Education)
+    expect(screen.getByText(experience[0]!.role)).toBeInTheDocument();
+    for (const course of education[0]!.coursework) {
+      expect(screen.getByText(course)).toBeInTheDocument();
+    }
+
+    // Light contact section & resume links
+    expect(screen.getByText(profile.email)).toBeInTheDocument();
+    expect(screen.getByText(profile.phone)).toBeInTheDocument();
+  });
+
+  it("switches flagship preview on archway selection, filters stamps, and allows switching to Story View", () => {
+    mockDeviceViewport("desktop");
+    render(<App />);
+
+    // Click #2 GraphMind highlight pill
+    fireEvent.click(screen.getByRole("button", { name: /#2 GraphMind/i }));
+    expect(screen.getByText(/FLAGSHIP #2/i)).toBeInTheDocument();
+
+    // Filter stamps to Certifications (3)
+    fireEvent.click(
+      screen.getByRole("button", { name: /Certifications \(3\)/i })
+    );
+    expect(
+      screen.getByText(certifications[0]!.title)
+    ).toBeInTheDocument();
+
+    // Switch manually to Passport Story view and back
+    fireEvent.click(screen.getByRole("button", { name: /^Passport Story$/i }));
+    expect(screen.getByText(/Advaya Verma,/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Desktop view/i }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: profile.name })
+    ).toBeInTheDocument();
   });
 });

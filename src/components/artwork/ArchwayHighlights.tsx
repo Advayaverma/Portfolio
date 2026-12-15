@@ -8,6 +8,7 @@ import {
 
 interface ArchwayHighlightsProps {
   onSelectProject: (project: ProjectItem) => void;
+  selectedRank?: number;
 }
 
 const TONE_CLASSES: Record<
@@ -57,10 +58,12 @@ const CARD_POSITIONS: Record<number, string> = {
 function SuitcaseCard({
   item,
   index,
+  isSelected,
   onSelect,
 }: {
   item: ArchwayHighlight;
   index: number;
+  isSelected: boolean;
   onSelect: () => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -102,7 +105,9 @@ function SuitcaseCard({
       <div
         className={`relative rounded-[12px] border-[1.5px] ${tone.bg} ${tone.border} ${
           isFlagship ? "px-3.5 py-2.5 sm:px-4 sm:py-3" : "px-3 py-2 sm:px-3.5"
-        } transition-shadow group-hover:shadow-md`}
+        } transition-shadow group-hover:shadow-md ${
+          isSelected ? "ring-2 ring-[#9B7827] ring-offset-2 ring-offset-[#FBF9F2]" : ""
+        }`}
       >
         <div className="flex items-center gap-2">
           <span
@@ -155,7 +160,10 @@ const ARCH_SPOKES = Array.from({ length: 13 }, (_, i) => {
   };
 });
 
-export function ArchwayHighlights({ onSelectProject }: ArchwayHighlightsProps) {
+export function ArchwayHighlights({
+  onSelectProject,
+  selectedRank,
+}: ArchwayHighlightsProps) {
   return (
     <div className="relative mx-auto flex h-full max-h-[450px] w-full max-w-[390px] items-end justify-center overflow-hidden">
       {/* Double-line gold portal archway */}
@@ -227,6 +235,7 @@ export function ArchwayHighlights({ onSelectProject }: ArchwayHighlightsProps) {
           key={item.project.title}
           item={item}
           index={idx}
+          isSelected={selectedRank === item.rank}
           onSelect={() => onSelectProject(item.project)}
         />
       ))}
