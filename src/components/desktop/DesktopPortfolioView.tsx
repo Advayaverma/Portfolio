@@ -327,8 +327,8 @@ export function DesktopPortfolioView({
             className="flex flex-col items-center gap-3 lg:col-span-5"
           >
             {heroPassportFace === "open" ? (
-              <div className="w-full max-w-[360px]">
-                <div className="leather-bezel-frame relative aspect-[1/1.44] w-full rounded-[16px] p-[7px]">
+              <div className="w-full max-w-[396px]">
+                <div className="leather-bezel-frame relative aspect-[1/1.28] w-full rounded-[16px] p-[7px]">
                   <div className="relative flex h-full w-full flex-col">
                     <div className="h-1/2 w-full overflow-hidden rounded-t-[9px] rounded-b-[2px] border border-[#DDD6C5] bg-[#FAF7F0]">
                       <IdentityTopPage

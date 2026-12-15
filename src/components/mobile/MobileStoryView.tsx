@@ -191,7 +191,7 @@ export function MobileStoryView({
       </button>
 
       {/* Story Stage Frame (Consistently Light Warm Archival Paper) */}
-      <main className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#FBF9F2] sm:h-[min(850px,92dvh)] sm:w-[min(436px,92vw)] sm:rounded-[28px] sm:border sm:border-[#E2DBC9] sm:shadow-[0_24px_60px_rgba(45,32,16,0.12)]">
+      <main className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#FBF9F2] sm:h-[min(860px,95dvh)] sm:w-[min(452px,94vw)] sm:rounded-[28px] sm:border sm:border-[#E2DBC9] sm:shadow-[0_24px_60px_rgba(45,32,16,0.12)]">
         {/* Top Segmented Progress Bar + Chrome */}
         <header className="shrink-0 px-4 pt-3 sm:px-5 sm:pt-4">
           <div
@@ -265,17 +265,17 @@ export function MobileStoryView({
 
         {/* Editorial Headline Block (Omitted in Astrolabe Outro since centered over dial) */}
         {chapter.id !== "outro" && (
-          <section className="shrink-0 px-6 pt-3.5 pb-2">
-            <p className="text-[11px] font-bold tracking-[0.1em] text-[#C8A44D] uppercase">
+          <section className="shrink-0 px-5 pt-2.5 pb-1.5 sm:px-6">
+            <p className="text-[10.5px] font-bold tracking-[0.1em] text-[#C8A44D] uppercase">
               {chapter.eyebrow}
             </p>
-            <h1 className="mt-1 text-[28px] leading-[1.12] font-semibold tracking-[-0.025em] text-[#161616] sm:text-[32px]">
+            <h1 className="mt-0.5 text-[24px] leading-[1.12] font-semibold tracking-[-0.025em] text-[#161616] sm:text-[28px]">
               {chapter.headlineLine1}
               <br />
               {chapter.headlineLine2}
             </h1>
             {chapter.subtitle && (
-              <p className="mt-2 text-[14px] leading-[1.4] text-[#4A4A48]">
+              <p className="mt-1.5 text-[13px] leading-[1.35] text-[#4A4A48]">
                 {chapter.subtitle}
               </p>
             )}
@@ -283,7 +283,7 @@ export function MobileStoryView({
         )}
 
         {/* Main Artifact Stage */}
-        <section className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-2">
+        <section className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-3 pb-1 sm:px-4">
           {chapter.id === "cover" && (
             <motion.div
               key="stage-cover"
@@ -348,7 +348,7 @@ export function MobileStoryView({
         </section>
 
         {/* Bottom Floating Pill Footer */}
-        <footer className="flex shrink-0 items-center justify-between px-5 pt-1 pb-5 sm:pb-6">
+        <footer className="flex shrink-0 items-center justify-between px-5 pt-1 pb-3.5 sm:pb-4">
           <button
             type="button"
             onClick={goPrev}

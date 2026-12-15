@@ -62,7 +62,7 @@ export function PassportCoverArt({ isTilting, onOpen }: PassportCoverArtProps) {
         }
         whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="leather-cover-surface group relative aspect-[1/1.42] w-[min(290px,74vw,38dvh)] cursor-pointer overflow-hidden rounded-[4px_18px_18px_4px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A44D]"
+        className="leather-cover-surface group relative aspect-[1/1.42] w-[min(312px,78vw,43dvh)] cursor-pointer overflow-hidden rounded-[4px_18px_18px_4px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A44D]"
       >
         {/* Left stitched spine hinge */}
         <div

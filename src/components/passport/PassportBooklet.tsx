@@ -183,10 +183,10 @@ export function PassportBooklet({
       initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="passport-stage-3d mx-auto w-[min(344px,88vw,40dvh)]"
+      className="passport-stage-3d mx-auto w-[min(396px,92vw,49dvh)]"
     >
       {/* Espresso Leather Outer Bezel */}
-      <div className="leather-bezel-frame relative aspect-[1/1.44] w-full rounded-[16px] p-[7px]">
+      <div className="leather-bezel-frame relative aspect-[1/1.28] w-full rounded-[16px] p-[7px]">
         <div className="passport-preserve-3d relative flex h-full w-full flex-col">
           {/* Top Half Page */}
           <div className="relative h-1/2 w-full overflow-hidden rounded-t-[9px] rounded-b-[2px] border border-[#DDD6C5] bg-[#FAF7F0]">
