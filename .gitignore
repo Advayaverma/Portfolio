@@ -6,6 +6,11 @@ SESSION_FAILURES.md
 GRAVITAS_MEMORY.md
 DESIGN.md
 
+# Dependencies & build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
 # OS / Editor
 .DS_Store
 Thumbs.db

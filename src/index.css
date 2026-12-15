@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #FBF9F2;
+  --bg-gallery: #F2EFE6;
+  --bg-paper: #FAF7F0;
+  --bg-paper-inset: #F3EDE0;
+  --bg-leather: #563824;
+  --bg-leather-dark: #422918;
+  --bg-leather-light: #64432C;
+  --bg-obsidian: #111111;
+  --bg-obsidian-deep: #0A0A0A;
+  --bg-pill-dark: #161616;
+  --bg-pill-on-dark: #242424;
+
+  /* Ink & Text */
+  --ink-primary: #161616;
+  --ink-secondary: #4A4A48;
+  --ink-muted: #7A746B;
+  --ink-locked: #B5AFA4;
+  --ink-on-dark: #F5F3EE;
+  --ink-on-dark-muted: #A6A39D;
+
+  /* Accents & Borders */
+  --accent-gold: #C8A44D;
+  --accent-gold-dark: #9B7827;
+  --accent-gold-line: #D8B75E;
+  --accent-bronze-foil: #8C6A4A;
+  --rule-paper: #E5DFD2;
+  --rule-paper-subtle: #EAE4D7;
+
+  /* Vintage Stamp Inks */
+  --stamp-crimson: #CE3E56;
+  --stamp-marigold: #D4811A;
+  --stamp-terracotta: #D94C40;
+  --stamp-cobalt: #3569B8;
+  --stamp-emerald: #2A7555;
+
+  /* Pastel Card Tints (Archway Slide) */
+  --card-ice: #DDE8FA;
+  --card-ice-border: #B9CEF2;
+  --card-lilac: #EAE6F7;
+  --card-lilac-border: #CCC4EA;
+  --card-butter: #FBF2DF;
+  --card-butter-border: #E8D5AE;
+  --card-mint: #DFF3F0;
+  --card-mint-border: #B3DFD8;
+  --card-rose: #FBEAE9;
+  --card-rose-border: #EDC4C1;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion */
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.font-sans-editorial {
+  font-family: var(--font-sans);
+}
+
+.font-script-ink {
+  font-family: var(--font-script);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leather surface texture & spine crease */
+.leather-cover-surface {
+  background: linear-gradient(145deg, var(--bg-leather-light) 0%, var(--bg-leather) 58%, var(--bg-leather-dark) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 190, 0.14),
+    inset 0 -2px 6px rgba(24, 12, 5, 0.45),
+    0 14px 32px rgba(42, 24, 10, 0.16);
+}
+
+.leather-bezel-frame {
+  background: linear-gradient(155deg, var(--bg-leather-light) 0%, var(--bg-leather) 60%, var(--bg-leather-dark) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 190, 0.12),
+    0 18px 40px rgba(42, 24, 10, 0.16);
+}
+
+.spine-crease-shadow {
+  background: linear-gradient(
+    to bottom,
+    rgba(65, 45, 25, 0) 0%,
+    rgba(65, 45, 25, 0.08) 40%,
+    rgba(40, 24, 12, 0.24) 50%,
+    rgba(65, 45, 25, 0.08) 60%,
+    rgba(65, 45, 25, 0) 100%
+  );
+}
+
+/* 3D Passport Page Flip Primitives */
+.passport-stage-3d {
+  perspective: 1400px;
+}
+
+.passport-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.passport-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Authentic rubber ink blending on cotton paper */
+.stamp-ink {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
